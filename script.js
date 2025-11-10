@@ -31,58 +31,21 @@ const CARD_SIZE = 250;
 const NODE_SEPARATION_PAD = 15; 
 
 
-// --- Utility Functions for Graph Identification (NEW) ---
+// --- Utility Functions for Graph Identification (MODIFIED) ---
 
 function isCompleteGraph(graphNodes, graphEdges) {
     const n = graphNodes.length;
-    if (n <= 1) return true; // K0, K1 are complete
+    if (n <= 1) return true; 
     
     // Total edges in a complete graph Kn is n * (n - 1) / 2
     const requiredEdges = n * (n - 1) / 2;
     
-    // Due to the way contraction creates composite IDs, we only check the count
-    // This is a weak check, but best without complex adjacency matrix reconstruction.
+    // WARNING: This check relies only on edge count and may produce false positives 
+    // for graphs with composite/contracted nodes if the graph is not Kn.
     return graphEdges.length === requiredEdges;
 }
 
-function isBipartiteGraph(graphNodes, graphEdges) {
-    if (graphNodes.length === 0) return true;
-    
-    // Uses Breadth-First Search (BFS) for 2-coloring
-    const color = new Map(); // Stores 0 or 1 for the color partition
-    const adjacency = new Map();
-
-    // 1. Build Adjacency List
-    graphNodes.forEach(node => adjacency.set(node.id, []));
-    graphEdges.forEach(edge => {
-        adjacency.get(edge.start.id).push(edge.end.id);
-        adjacency.get(edge.end.id).push(edge.start.id);
-    });
-
-    // 2. Perform BFS traversal
-    for (const startNode of graphNodes) {
-        if (!color.has(startNode.id)) {
-            const queue = [startNode.id];
-            color.set(startNode.id, 0); // Start coloring with color 0
-
-            while (queue.length > 0) {
-                const uId = queue.shift();
-                const uColor = color.get(uId);
-
-                for (const vId of adjacency.get(uId)) {
-                    if (!color.has(vId)) {
-                        color.set(vId, 1 - uColor); // Color neighbor with the opposite color
-                        queue.push(vId);
-                    } else if (color.get(vId) === uColor) {
-                        // Found an edge connecting two nodes of the same color
-                        return false; // Not bipartite
-                    }
-                }
-            }
-        }
-    }
-    return true; // Successfully 2-colored
-}
+// NOTE: isBipartiteGraph function has been REMOVED as requested.
 
 
 // --- Core Drawing Function (Reusable) ---
@@ -137,13 +100,9 @@ function redraw() {
 function dissociateGraph() {
     if (edges.length === 0) return;
 
-    // --- CHECK FOR KNOWN GRAPHS (NEW) ---
+    // --- CHECK FOR KNOWN GRAPHS (Kn ONLY) ---
     if (isCompleteGraph(nodes, edges)) {
-        alert("Dissociation stopped: Graph is Complete (Kn). Chromatic polynomial is known.");
-        return;
-    }
-    if (isBipartiteGraph(nodes, edges)) {
-        alert("Dissociation stopped: Graph is Bipartite. Chromatic polynomial is known.");
+        alert("Dissociation stopped: Graph is Complete (Kn). The chromatic polynomial is known.");
         return;
     }
     // ------------------------------------
