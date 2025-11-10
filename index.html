@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Decompositor</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ADDED: Centering the Header text */
+    header {
+      text-align: center;
+    }
+
+    /* Styles specific to the decomposition section */
+    #dissociation-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 30px;
+    }
+
+    #dissociation-cards {
+      display: flex;
+      gap: 20px;
+      min-height: 250px;
+      padding-top: 20px;
+    }
+
+    .graph-card {
+      padding: 10px;
+      text-align: center;
+      background: #1a1a1a;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      border: 1px solid #333;
+    }
+
+    .graph-card h3 {
+      margin-bottom: 10px;
+      font-size: 0.9em;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #c5d86d;
+      text-shadow: none;
+    }
+
+    .graph-card canvas {
+      background-color: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 4px;
+    }
+
+    /* Formula styling */
+    #dissociation-info {
+      color: #b0b0b0;
+      margin-top: 15px;
+      font-style: italic;
+      font-size: 0.85em;
+      padding-bottom: 0;
+      text-shadow: none;
+    }
+
+    .formula {
+      font-family: serif;
+      font-size: 1em;
+      color: #f0f0f0;
+    }
+
+    .formula span {
+      color: #c5d86d;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Decompositor</h1>
+    <p>
+      Click to add nodes. Single-click nodes to create/cancel an edge. Click and drag nodes to reposition.
+    </p>
+  </header>
+
+  <canvas id="graphCanvas"></canvas>
+
+  <div id="dissociation-section">
+    <button id="dissociateBtn" disabled>Decompose</button>
+
+    <p id="dissociation-info">
+      Formula: <span class="formula">
+        &chi;(G, <span style="font-style: italic;">&lambda;</span>) = &chi;(G-e, <span
+          style="font-style: italic;">&lambda;</span>) - &chi;(G/e, <span style="font-style: italic;">&lambda;</span>)
+      </span>
+    </p>
+
+    <div id="dissociation-cards">
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

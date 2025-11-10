@@ -1,0 +1,159 @@
+/* --- Global Strict Minimal Theme --- */
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 20px;
+  min-height: 100vh;
+
+  /* Strict background color */
+  background: #1a1a1a;
+  color: #f0f0f0;
+  overflow-x: hidden;
+}
+
+/* Background simplicity: Single, subtle central glow */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  /* Subtle central accent glow */
+  background:
+    radial-gradient(circle at center, rgba(197, 216, 109, 0.1), transparent 70%);
+
+  filter: blur(100px);
+  z-index: -1;
+  opacity: 0.8;
+}
+
+h1 {
+  color: #c5d86d;
+  font-size: 1.5em;
+  letter-spacing: 0.5px;
+  margin-bottom: 5px;
+  text-shadow: none;
+}
+
+p {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #b0b0b0;
+  font-size: 0.9em;
+}
+
+/* --- Main Canvas Styling --- */
+#graphCanvas {
+  border: 1px solid #333;
+  background-color: #1a1a1a;
+  /* Match body background */
+  cursor: crosshair;
+  display: block;
+  border-radius: 8px;
+  /* Simple rounded corners */
+  /* Simple, contained shadow */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  transition: box-shadow 0.2s ease;
+}
+
+#graphCanvas:hover {
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.4);
+  transform: none;
+}
+
+
+/* --- Button Styling --- */
+#dissociateBtn {
+  background-color: #c5d86d;
+  /* Solid accent color */
+  color: #1a1a1a;
+  /* Dark text on light accent */
+  border: none;
+  padding: 8px 15px;
+  margin: 20px 0 10px 0;
+  border-radius: 6px;
+  /* Simple rounded corners */
+  cursor: pointer;
+  font-size: 0.9em;
+  font-weight: 600;
+  letter-spacing: 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  /* Slight shadow */
+  transition: background-color 0.1s ease, box-shadow 0.2s ease;
+}
+
+#dissociateBtn:hover:not(:disabled) {
+  background-color: #a3c456;
+  /* Slightly darker accent on hover */
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.3);
+}
+
+#dissociateBtn:disabled {
+  background-color: #333;
+  color: #666;
+  cursor: not-allowed;
+  box-shadow: none;
+  opacity: 1;
+}
+
+/* --- Dissociation Cards Styling --- */
+#dissociation-section {
+  margin-top: 30px;
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#dissociation-info {
+  color: #b0b0b0;
+  margin-top: 15px;
+  font-style: italic;
+  font-size: 0.85em;
+  padding-bottom: 0;
+}
+
+.formula {
+  font-family: serif;
+  font-size: 1em;
+  color: #f0f0f0;
+}
+
+.formula span {
+  color: #c5d86d;
+}
+
+#dissociation-cards {
+  display: flex;
+  gap: 20px;
+  min-height: 200px;
+  margin-top: 15px;
+}
+
+.graph-card {
+  background-color: #1a1a1a;
+  padding: 10px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  border: 1px solid #333;
+  /* Clean border */
+  transition: none;
+}
+
+.graph-card h3 {
+  color: #c5d86d;
+  font-size: 0.9em;
+  margin-bottom: 10px;
+  text-shadow: none;
+}
+
+.graph-card canvas {
+  background-color: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 4px;
+}
