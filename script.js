@@ -35,17 +35,72 @@ const NODE_SEPARATION_PAD = 15;
 
 function isCompleteGraph(graphNodes, graphEdges) {
     const n = graphNodes.length;
-    if (n <= 1) return true; 
-    
+    if (n <= 1) return false;
+
     // Total edges in a complete graph Kn is n * (n - 1) / 2
     const requiredEdges = n * (n - 1) / 2;
     
-    // WARNING: This check relies only on edge count and may produce false positives 
-    // for graphs with composite/contracted nodes if the graph is not Kn.
-    return graphEdges.length === requiredEdges;
+    // Check if it's a Complete Graph by node count and edge count
+    const isK_n = graphEdges.length === requiredEdges;
+
+    if (isK_n) {
+        // Check for K5 specifically (which is non-planar and a common decomposition stop point)
+        if (n === 5) {
+            alert("Dissociation stopped: Graph is a Complete Graph K5. K5 is non-planar (by Kuratowski's theorem), which often serves as a stopping point in decomposition.");
+            return true;
+        }
+        
+        // Check for general Kn (which is a known chromatic polynomial)
+        alert("Dissociation stopped: Graph is a Complete Graph (Kn). The chromatic polynomial is known.");
+        return true;
+    }
+
+    return false;
 }
 
-// NOTE: isBipartiteGraph function has been REMOVED as requested.
+// --- Connectivity Check (NEW) ---
+
+function getAdjacencyList(graphNodes, graphEdges) {
+    const adj = new Map();
+    // Initialize map with all node IDs
+    graphNodes.forEach(node => adj.set(String(node.id), new Set()));
+
+    // Populate the adjacency sets
+    graphEdges.forEach(edge => {
+        // Ensure the nodes exist and are not null before accessing properties
+        if (edge.start && edge.end) {
+            adj.get(String(edge.start.id)).add(String(edge.end.id));
+            adj.get(String(edge.end.id)).add(String(edge.start.id));
+        }
+    });
+    return adj;
+}
+
+function isConnected(graphNodes, graphEdges) {
+    if (graphNodes.length <= 1) return true;
+    if (graphEdges.length === 0 && graphNodes.length > 1) return false;
+
+    const adj = getAdjacencyList(graphNodes, graphEdges);
+    // Use String() conversion for contracted node IDs (e.g., "1+2")
+    const startNodeId = String(graphNodes[0].id);
+    const visited = new Set();
+    const queue = [startNodeId];
+    
+    visited.add(startNodeId);
+
+    while (queue.length > 0) {
+        const uId = queue.shift();
+        adj.get(uId).forEach(vId => {
+            if (!visited.has(vId)) {
+                visited.add(vId);
+                queue.push(vId);
+            }
+        });
+    }
+
+    // If the number of visited nodes equals the total number of nodes, it's connected
+    return visited.size === graphNodes.length;
+}
 
 
 // --- Core Drawing Function (Reusable) ---
@@ -58,7 +113,7 @@ function drawGraph(canvas, ctx, graphNodes, graphEdges, highlightedEdge = null) 
         if (!edge.start || !edge.end) return;
         
         ctx.beginPath();
-        ctx.strokeStyle = (edge === highlightedEdge) ? '#f0f0f0' : EDGE_COLOR; 
+        ctx.strokeStyle = (edge === highlightedEdge) ? HIGHLIGHT_COLOR : EDGE_COLOR; 
         ctx.lineWidth = (edge === highlightedEdge) ? 4 : 2;
         ctx.moveTo(edge.start.x, edge.start.y);
         ctx.lineTo(edge.end.x, edge.end.y);
@@ -68,12 +123,12 @@ function drawGraph(canvas, ctx, graphNodes, graphEdges, highlightedEdge = null) 
 
     // 2. Draw Nodes
     graphNodes.forEach(node => {
-        const isSelectedForEdge = selectedNodeForEdge && node.id === selectedNodeForEdge.id;
+        const isSelectedForEdge = selectedNodeForEdge && String(node.id) === String(selectedNodeForEdge.id);
         
         ctx.beginPath();
         ctx.arc(node.x, node.y, NODE_RADIUS, 0, Math.PI * 2);
         
-        ctx.fillStyle = isSelectedForEdge ? '#f0f0f0' : NODE_COLOR; 
+        ctx.fillStyle = isSelectedForEdge ? EDGE_COLOR : NODE_COLOR; 
         ctx.fill();
         
         ctx.strokeStyle = '#333'; 
@@ -81,7 +136,7 @@ function drawGraph(canvas, ctx, graphNodes, graphEdges, highlightedEdge = null) 
         ctx.stroke();
 
         // Draw Node ID
-        ctx.fillStyle = isSelectedForEdge ? '#1a1a1a' : '#1a1a1a'; 
+        ctx.fillStyle = '#1a1a1a'; 
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = 'bold 10px Arial'; 
@@ -100,33 +155,63 @@ function redraw() {
 function dissociateGraph() {
     if (edges.length === 0) return;
 
-    // --- CHECK FOR KNOWN GRAPHS (Kn ONLY) ---
+    // 1. Check for Known Graphs (Kn and K5)
     if (isCompleteGraph(nodes, edges)) {
-        alert("Dissociation stopped: Graph is Complete (Kn). The chromatic polynomial is known.");
         return;
     }
-    // ------------------------------------
-
-    const randomIndex = Math.floor(Math.random() * edges.length);
-    const edge_e = edges[randomIndex];
     
+    // 2. Check for Disconnected Graph
+    if (!isConnected(nodes, edges)) {
+        alert("Dissociation stopped: The graph is already disconnected. Decompose the connected components separately, as $\\chi(G_1 \\cup G_2) = \\chi(G_1) \\chi(G_2)$ is known.");
+        return;
+    }
+
+    // 3. Find a non-bridge edge 'e'
+    let edge_e = null;
+    let attempts = 0;
+    const initialEdgesCount = edges.length;
+
+    while (edge_e === null && attempts < initialEdgesCount) {
+        const randomIndex = Math.floor(Math.random() * edges.length);
+        const potential_e = edges[randomIndex];
+        attempts++;
+
+        // Check G - e for connectivity
+        const g_minus_e_edges_check = edges.filter(e => e !== potential_e);
+        
+        if (isConnected(nodes, g_minus_e_edges_check)) {
+            // Found a non-bridge edge
+            edge_e = potential_e;
+            break; 
+        }
+    }
+
+    // If no non-bridge edge was found, the graph is a tree or similar structure.
+    if (!edge_e) {
+         alert("Dissociation stopped: All remaining edges are **bridges**. The graph is a **tree** or a cycle with branches. $\\chi(T, \\lambda) = \\lambda(\\lambda-1)^{n-1}$ is known.");
+         return;
+    }
+    
+    // --- Perform Dissociation (Deletion/Contraction) on edge_e ---
     drawGraph(mainCanvas, mainCtx, nodes, edges, edge_e);
     dissociationCards.innerHTML = '';
 
+    // G - e (Deletion)
     const g_minus_e_edges = edges.filter(e => e !== edge_e);
     const g_minus_e_nodes = nodes; 
     createAndDrawCard('G - e (Deletion)', g_minus_e_nodes, g_minus_e_edges, CARD_SIZE);
 
+    // G / e (Contraction)
     const u = edge_e.start;
     const v = edge_e.end;
     const contractedNode = {
-        id: `${u.id}+${v.id}`,
+        id: `${u.id}+${v.id}`, // Combined ID for the new contracted node
         x: (u.x + v.x) / 2,
         y: (u.y + v.y) / 2
     };
 
     const g_slash_e_nodes = nodes
-        .filter(n => n !== u && n !== v)
+        .filter(n => String(n.id) !== String(u.id) && String(n.id) !== String(v.id))
         .concat(contractedNode);
 
     const g_slash_e_edges = [];
@@ -137,11 +222,14 @@ function dissociateGraph() {
         let start = edge.start;
         let end = edge.end;
         
-        if (start === u || start === v) start = contractedNode;
-        if (end === u || end === v) end = contractedNode;
+        // Replace u or v with the contracted node
+        if (String(start.id) === String(u.id) || String(start.id) === String(v.id)) start = contractedNode;
+        if (String(end.id) === String(u.id) || String(end.id) === String(v.id)) end = contractedNode;
 
+        // Skip self-loops resulting from contraction
         if (start.id === end.id) return; 
 
+        // Skip parallel edges resulting from contraction
         const exists = g_slash_e_edges.some(e => 
             (e.start.id === start.id && e.end.id === end.id) ||
             (e.start.id === end.id && e.end.id === start.id)
@@ -210,10 +298,10 @@ function createAndDrawCard(title, graphNodes, graphEdges, size) {
         y: n.y * finalScale + translateY,
     }));
 
-    const nodeMap = new Map(scaledNodes.map(n => [n.id, n]));
+    const nodeMap = new Map(scaledNodes.map(n => [String(n.id), n]));
     const scaledEdges = graphEdges.map(e => ({
-        start: nodeMap.get(e.start.id),
-        end: nodeMap.get(e.end.id)
+        start: nodeMap.get(String(e.start.id)),
+        end: nodeMap.get(String(e.end.id))
     })).filter(e => e.start && e.end); 
     
     drawGraph(canvas, ctx, scaledNodes, scaledEdges);
@@ -239,7 +327,7 @@ function loadGraphFromCard(event) {
         
         let maxId = 0;
         nodes.forEach(n => {
-            if (typeof n.id === 'number' || /^\d+$/.test(n.id)) {
+            if (typeof n.id === 'number' || /^\d+$/.test(String(n.id))) {
                  maxId = Math.max(maxId, parseInt(n.id));
             }
         });
@@ -322,9 +410,10 @@ mainCanvas.addEventListener('click', (event) => {
             selectedNodeForEdge = clickedNode;
         } else if (selectedNodeForEdge.id !== clickedNode.id) {
             
+            // Use String() for comparison to handle contracted nodes
             const exists = edges.some(e => 
-                (e.start.id === selectedNodeForEdge.id && e.end.id === clickedNode.id) ||
-                (e.start.id === clickedNode.id && e.end.id === selectedNodeForEdge.id)
+                (String(e.start.id) === String(selectedNodeForEdge.id) && String(e.end.id) === String(clickedNode.id)) ||
+                (String(e.start.id) === String(clickedNode.id) && String(e.end.id) === String(selectedNodeForEdge.id))
             );
 
             if (!exists) {
