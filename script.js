@@ -81,7 +81,6 @@ function isConnected(graphNodes, graphEdges) {
     if (graphEdges.length === 0 && graphNodes.length > 1) return false;
 
     const adj = getAdjacencyList(graphNodes, graphEdges);
-    // Use String() conversion for contracted node IDs (e.g., "1+2")
     const startNodeId = String(graphNodes[0].id);
     const visited = new Set();
     const queue = [startNodeId];
@@ -98,7 +97,6 @@ function isConnected(graphNodes, graphEdges) {
         });
     }
 
-    // If the number of visited nodes equals the total number of nodes, it's connected
     return visited.size === graphNodes.length;
 }
 
@@ -162,7 +160,7 @@ function dissociateGraph() {
     
     // 2. Check for Disconnected Graph
     if (!isConnected(nodes, edges)) {
-        alert("Dissociation stopped: The graph is already disconnected. Decompose the connected components separately, as $\\chi(G_1 \\cup G_2) = \\chi(G_1) \\chi(G_2)$ is known.");
+        alert("Dissociation stopped: The graph is already disconnected. Decompose the connected components separately.");
         return;
     }
 
@@ -188,7 +186,7 @@ function dissociateGraph() {
 
     // If no non-bridge edge was found, the graph is a tree or similar structure.
     if (!edge_e) {
-         alert("Dissociation stopped: All remaining edges are **bridges**. The graph is a **tree** or a cycle with branches. $\\chi(T, \\lambda) = \\lambda(\\lambda-1)^{n-1}$ is known.");
+         alert("Dissociation stopped: All remaining edges are bridges. The graph is a tree or a cycle with branches");
          return;
     }
     
